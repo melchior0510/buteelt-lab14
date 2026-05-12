@@ -1,0 +1,468 @@
+{
+  "info": {
+    "_postman_id": "853ecc81-39e4-42e9-82d1-b760c4f3bd95",
+    "name": "Lab14 - JSONPlaceholder API Testing",
+    "description": "F.CSM311 Lab14 collection. Includes 8 requests, request chaining, pre-request script, and 15+ assertions for Newman CI.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Users",
+      "description": "Read endpoints and chained requests using user id from a previous response.",
+      "item": [
+        {
+          "name": "GET Users List",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Happy path request: fetch all users and store first user id/email for chaining.",
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is below 2000ms\", function () {",
+                  "  pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  "",
+                  "pm.test(\"Content-Type includes application/json\", function () {",
+                  "  pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "",
+                  "const users = pm.response.json();",
+                  "",
+                  "pm.test(\"Payload is a non-empty array\", function () {",
+                  "  pm.expect(users).to.be.an(\"array\");",
+                  "  pm.expect(users.length).to.be.above(0);",
+                  "});",
+                  "",
+                  "pm.test(\"First user has id and valid email\", function () {",
+                  "  pm.expect(users[0]).to.have.property(\"id\");",
+                  "  pm.expect(users[0].id).to.be.a(\"number\");",
+                  "  pm.expect(users[0]).to.have.property(\"email\");",
+                  "  pm.expect(users[0].email).to.be.a(\"string\").and.to.include(\"@\");",
+                  "});",
+                  "",
+                  "pm.environment.set(\"firstUserId\", String(users[0].id));",
+                  "pm.environment.set(\"firstUserEmail\", users[0].email);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET User By Chained ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "GET by id using firstUserId captured from the previous response.",
+            "url": {
+              "raw": "{{baseUrl}}/users/{{firstUserId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{firstUserId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is below 2000ms\", function () {",
+                  "  pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  "",
+                  "const user = pm.response.json();",
+                  "",
+                  "pm.test(\"User id matches chained variable\", function () {",
+                  "  pm.expect(user.id).to.eql(Number(pm.environment.get(\"firstUserId\")));",
+                  "});",
+                  "",
+                  "pm.test(\"User has expected properties and types\", function () {",
+                  "  pm.expect(user).to.have.property(\"name\");",
+                  "  pm.expect(user).to.have.property(\"email\");",
+                  "  pm.expect(user.email).to.be.a(\"string\").and.to.include(\"@\");",
+                  "});",
+                  "",
+                  "pm.test(\"Content-Type includes application/json\", function () {",
+                  "  pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Posts By User (Chained)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Fetch posts for the chained user id and validate relationship fields.",
+            "url": {
+              "raw": "{{baseUrl}}/users/{{firstUserId}}/posts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{firstUserId}}",
+                "posts"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Content-Type includes application/json\", function () {",
+                  "  pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is below 2000ms\", function () {",
+                  "  pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  "",
+                  "const posts = pm.response.json();",
+                  "",
+                  "pm.test(\"Posts payload is non-empty array\", function () {",
+                  "  pm.expect(posts).to.be.an(\"array\");",
+                  "  pm.expect(posts.length).to.be.above(0);",
+                  "});",
+                  "",
+                  "pm.test(\"First post belongs to chained user\", function () {",
+                  "  pm.expect(posts[0]).to.have.property(\"userId\");",
+                  "  pm.expect(Number(posts[0].userId)).to.eql(Number(pm.environment.get(\"firstUserId\")));",
+                  "  pm.expect(posts[0]).to.have.property(\"title\");",
+                  "  pm.expect(posts[0].title).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Posts",
+      "description": "Write operations (POST/PUT/PATCH/DELETE) with pre-request data generation.",
+      "item": [
+        {
+          "name": "POST Create Post",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"{{randomTitle}}\",\n  \"body\": \"{{randomBody}}\",\n  \"userId\": {{randomUserId}}\n}"
+            },
+            "description": "Create a post using random values generated in pre-request script.",
+            "url": {
+              "raw": "{{baseUrl}}/posts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ts = Date.now();",
+                  "pm.environment.set(\"requestTs\", String(ts));",
+                  "pm.environment.set(\"randomTitle\", `lab14-title-${ts}`);",
+                  "pm.environment.set(\"randomBody\", `lab14-body-${ts}`);",
+                  "pm.environment.set(\"randomUserId\", String(Math.floor(Math.random() * 10) + 1));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is below 2000ms\", function () {",
+                  "  pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  "",
+                  "pm.test(\"Content-Type includes application/json\", function () {",
+                  "  pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "",
+                  "var createRes = pm.response.json();",
+                  "",
+                  "pm.test(\"Create response has id/title/userId\", function () {",
+                  "  pm.expect(createRes).to.have.property(\"id\");",
+                  "  pm.expect(createRes).to.have.property(\"title\");",
+                  "  pm.expect(createRes).to.have.property(\"userId\");",
+                  "});",
+                  "",
+                  "pm.test(\"Field types and business rules are valid\", function () {",
+                  "  pm.expect(Number.isFinite(Number(createRes.id))).to.eql(true);",
+                  "  pm.expect(createRes.title).to.eql(pm.environment.get(\"randomTitle\"));",
+                  "  pm.expect(Number(createRes.userId)).to.eql(Number(pm.environment.get(\"randomUserId\")));",
+                  "});",
+                  "",
+                  "pm.environment.set(\"createdPostId\", String(createRes.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT Update Post",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 1,\n  \"title\": \"{{randomTitle}}-updated\",\n  \"body\": \"{{randomBody}}-updated\",\n  \"userId\": {{randomUserId}}\n}"
+            },
+            "description": "Update post #1 and validate updated payload fields.",
+            "url": {
+              "raw": "{{baseUrl}}/posts/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts",
+                "1"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is below 2000ms\", function () {",
+                  "  pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  "",
+                  "pm.test(\"Content-Type includes application/json\", function () {",
+                  "  pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "",
+                  "var putRes = pm.response.json();",
+                  "",
+                  "pm.test(\"Updated payload includes expected values\", function () {",
+                  "  pm.expect(putRes.id).to.eql(1);",
+                  "  pm.expect(putRes.title).to.eql(pm.environment.get(\"randomTitle\") + \"-updated\");",
+                  "  pm.expect(putRes.body).to.include(\"updated\");",
+                  "  pm.expect(Number(putRes.userId)).to.eql(Number(pm.environment.get(\"randomUserId\")));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PATCH Update Post Title",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"{{randomTitle}}-patched\"\n}"
+            },
+            "description": "Partially update title for post #1 and verify the changed value.",
+            "url": {
+              "raw": "{{baseUrl}}/posts/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts",
+                "1"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is below 2000ms\", function () {",
+                  "  pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  "",
+                  "var patchRes = pm.response.json();",
+                  "",
+                  "pm.test(\"Patched title is returned\", function () {",
+                  "  pm.expect(patchRes).to.have.property(\"title\");",
+                  "  pm.expect(patchRes.title).to.eql(pm.environment.get(\"randomTitle\") + \"-patched\");",
+                  "});",
+                  "",
+                  "pm.test(\"Response has numeric id and JSON header\", function () {",
+                  "  pm.expect(Number.isFinite(Number(patchRes.id))).to.eql(true);",
+                  "  pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE Post",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "description": "Delete post #1 and validate expected empty-object response behavior.",
+            "url": {
+              "raw": "{{baseUrl}}/posts/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts",
+                "1"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is below 2000ms\", function () {",
+                  "  pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  "",
+                  "pm.test(\"Content-Type includes application/json\", function () {",
+                  "  pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "",
+                  "pm.test(\"Body is an empty object\", function () {",
+                  "  var deleteRes = pm.response.json();",
+                  "  pm.expect(deleteRes).to.be.an(\"object\");",
+                  "  pm.expect(Object.keys(deleteRes).length).to.eql(0);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Errors",
+      "description": "Negative test scenarios (4xx) to validate error path contracts.",
+      "item": [
+        {
+          "name": "GET Missing User (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Negative case: request a non-existing user id and expect 404.",
+            "url": {
+              "raw": "{{baseUrl}}/users/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "999999"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 404\", function () {",
+                  "  pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is below 2000ms\", function () {",
+                  "  pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  "",
+                  "pm.test(\"Content-Type includes application/json\", function () {",
+                  "  pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "",
+                  "pm.test(\"Negative path contract: body is empty or empty object\", function () {",
+                  "  const txt = pm.response.text().trim();",
+                  "  pm.expect(txt === \"\" || txt === \"{}\").to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "event": [],
+  "variable": []
+}

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="Lab14 - JSONPlaceholder API Testing" tests="8" time="3.093">
+  <testsuite name="Users / GET Users List" id="a5714212-b948-447d-af0c-b68a8e2a665d" timestamp="2026-05-12T07:13:47.788Z" tests="5" failures="0" errors="0" time="0.886">
+    <testcase name="Status code is 200" time="0.886" classname="UsersGetUsersList"/>
+    <testcase name="Response time is below 2000ms" time="0.886" classname="UsersGetUsersList"/>
+    <testcase name="Content-Type includes application/json" time="0.886" classname="UsersGetUsersList"/>
+    <testcase name="Payload is a non-empty array" time="0.886" classname="UsersGetUsersList"/>
+    <testcase name="First user has id and valid email" time="0.886" classname="UsersGetUsersList"/>
+  </testsuite>
+  <testsuite name="Users / GET User By Chained ID" id="c030577a-20ec-4214-b97d-3578355318cd" timestamp="2026-05-12T07:13:47.788Z" tests="5" failures="0" errors="0" time="0.384">
+    <testcase name="Status code is 200" time="0.384" classname="UsersGetUserByChainedId"/>
+    <testcase name="Response time is below 2000ms" time="0.384" classname="UsersGetUserByChainedId"/>
+    <testcase name="User id matches chained variable" time="0.384" classname="UsersGetUserByChainedId"/>
+    <testcase name="User has expected properties and types" time="0.384" classname="UsersGetUserByChainedId"/>
+    <testcase name="Content-Type includes application/json" time="0.384" classname="UsersGetUserByChainedId"/>
+  </testsuite>
+  <testsuite name="Users / GET Posts By User (Chained)" id="a0a5e5e3-cecd-4944-98cb-6f7b5401e9b8" timestamp="2026-05-12T07:13:47.788Z" tests="5" failures="0" errors="0" time="0.224">
+    <testcase name="Status code is 200" time="0.224" classname="UsersGetPostsByUserChained"/>
+    <testcase name="Content-Type includes application/json" time="0.224" classname="UsersGetPostsByUserChained"/>
+    <testcase name="Response time is below 2000ms" time="0.224" classname="UsersGetPostsByUserChained"/>
+    <testcase name="Posts payload is non-empty array" time="0.224" classname="UsersGetPostsByUserChained"/>
+    <testcase name="First post belongs to chained user" time="0.224" classname="UsersGetPostsByUserChained"/>
+  </testsuite>
+  <testsuite name="Posts / POST Create Post" id="404c6426-cbfc-424c-a2ba-84ebd4e0eb80" timestamp="2026-05-12T07:13:47.788Z" tests="5" failures="0" errors="0" time="0.317">
+    <testcase name="Status code is 201" time="0.317" classname="PostsPostCreatePost"/>
+    <testcase name="Response time is below 2000ms" time="0.317" classname="PostsPostCreatePost"/>
+    <testcase name="Content-Type includes application/json" time="0.317" classname="PostsPostCreatePost"/>
+    <testcase name="Create response has id/title/userId" time="0.317" classname="PostsPostCreatePost"/>
+    <testcase name="Field types and business rules are valid" time="0.317" classname="PostsPostCreatePost"/>
+  </testsuite>
+  <testsuite name="Posts / PUT Update Post" id="c614f5a4-c2e4-438e-add4-f0fba9ded273" timestamp="2026-05-12T07:13:47.788Z" tests="4" failures="0" errors="0" time="0.357">
+    <testcase name="Status code is 200" time="0.357" classname="PostsPutUpdatePost"/>
+    <testcase name="Response time is below 2000ms" time="0.357" classname="PostsPutUpdatePost"/>
+    <testcase name="Content-Type includes application/json" time="0.357" classname="PostsPutUpdatePost"/>
+    <testcase name="Updated payload includes expected values" time="0.357" classname="PostsPutUpdatePost"/>
+  </testsuite>
+  <testsuite name="Posts / PATCH Update Post Title" id="759e3318-f4ec-4cef-a03c-e664a722f81f" timestamp="2026-05-12T07:13:47.788Z" tests="4" failures="0" errors="0" time="0.370">
+    <testcase name="Status code is 200" time="0.370" classname="PostsPatchUpdatePostTitle"/>
+    <testcase name="Response time is below 2000ms" time="0.370" classname="PostsPatchUpdatePostTitle"/>
+    <testcase name="Patched title is returned" time="0.370" classname="PostsPatchUpdatePostTitle"/>
+    <testcase name="Response has numeric id and JSON header" time="0.370" classname="PostsPatchUpdatePostTitle"/>
+  </testsuite>
+  <testsuite name="Posts / DELETE Post" id="d3d1a70d-7cf3-445f-8d31-0be34ebd73eb" timestamp="2026-05-12T07:13:47.788Z" tests="4" failures="0" errors="0" time="0.322">
+    <testcase name="Status code is 200" time="0.322" classname="PostsDeletePost"/>
+    <testcase name="Response time is below 2000ms" time="0.322" classname="PostsDeletePost"/>
+    <testcase name="Content-Type includes application/json" time="0.322" classname="PostsDeletePost"/>
+    <testcase name="Body is an empty object" time="0.322" classname="PostsDeletePost"/>
+  </testsuite>
+  <testsuite name="Errors / GET Missing User (404)" id="9d321911-6054-4fd4-a6d6-9119308c2c59" timestamp="2026-05-12T07:13:47.788Z" tests="4" failures="0" errors="0" time="0.233">
+    <testcase name="Status code is 404" time="0.233" classname="ErrorsGetMissingUser404"/>
+    <testcase name="Response time is below 2000ms" time="0.233" classname="ErrorsGetMissingUser404"/>
+    <testcase name="Content-Type includes application/json" time="0.233" classname="ErrorsGetMissingUser404"/>
+    <testcase name="Negative path contract: body is empty or empty object" time="0.233" classname="ErrorsGetMissingUser404"/>
+  </testsuite>
+</testsuites>
