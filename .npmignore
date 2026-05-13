@@ -1,0 +1,8 @@
+reports/
+.git/
+.github/
+.vscode/
+node_modules/.bin/
+*.md
+.gitignore
+.npmignore

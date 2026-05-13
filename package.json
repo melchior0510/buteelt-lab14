@@ -1,0 +1,21 @@
+{
+  "name": "lab14-api-testing",
+  "version": "1.0.0",
+  "description": "F.CSM311 Lab14 - Integration & API Testing with Postman + Newman",
+  "author": "",
+  "license": "MIT",
+  "scripts": {
+    "test": "newman run postman/collection.json -e postman/env.dev.json",
+    "test:ci": "newman run postman/collection.json -e postman/env.ci.json",
+    "test:report": "newman run postman/collection.json -e postman/env.dev.json --reporters cli,htmlextra --reporter-htmlextra-export reports/api.html",
+    "test:report:ci": "newman run postman/collection.json -e postman/env.ci.json --reporters cli,junit,htmlextra --reporter-junit-export reports/api.xml --reporter-htmlextra-export reports/api.html",
+    "test:staging": "newman run postman/collection.json -e postman/env.staging.json",
+    "test:prod": "newman run postman/collection.json -e postman/env.prod.json",
+    "validate:env": "node scripts/validate-env.js",
+    "setup": "npm install -g newman newman-reporter-htmlextra",
+    "clean": "rimraf reports/*.html reports/*.xml"
+  },
+  "devDependencies": {
+    "rimraf": "^5.0.5"
+  }
+}

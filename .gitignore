@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+npm-debug.log
+yarn-debug.log
+yarn-error.log
+
+# Environment variables with real secrets
+.env
+.env.local
+.env.*.local
+
+# Real token files (only placeholders should be committed)
+env.*.real.json
+
+# Reports (generated artifacts)
+reports/
+!reports/.gitkeep
+
+# OS files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Postman local copies (if user makes local exports)
+postman/collection-local.json
+
+# Temporary files
+*.tmp
+*.temp

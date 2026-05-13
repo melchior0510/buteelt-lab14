@@ -2,11 +2,21 @@ name: API tests
 
 on:
   push:
+    branches: [main, develop]
   pull_request:
+    branches: [main, develop]
 
 jobs:
-  newman:
+  api-tests:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: write
+    
+    strategy:
+      matrix:
+        node-version: [20]
+    
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -14,7 +24,14 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Validate environment files
+        run: npm run validate:env
 
       - name: Install Newman and reporters
         run: npm install -g newman newman-reporter-htmlextra
@@ -28,12 +45,35 @@ jobs:
             -e postman/env.ci.json \
             --reporters cli,junit,htmlextra \
             --reporter-junit-export reports/api.xml \
-            --reporter-htmlextra-export reports/api.html
+            --reporter-htmlextra-export reports/api.html \
+            --timeout 10000 \
+            --bail
 
-      - name: Upload reports artifact
+      - name: Upload test results artifact
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: api-test-report
+          name: api-test-report-${{ matrix.node-version }}
           path: reports/
+          retention-days: 30
+
+      - name: Publish test results
+        if: always()
+        uses: EnricoMi/publish-unit-test-result-action@v2
+        with:
+          files: reports/api.xml
+          check_name: API Test Results
+          comment_title: API Test Report
+
+      - name: Notify on failure
+        if: failure()
+        run: |
+          echo "❌ API tests failed!"
+          echo "Check the artifacts or detailed logs for more information."
+          exit 1
+
+      - name: Notify on success
+        if: success()
+        run: |
+          echo "✅ All API tests passed!"
 
