@@ -16,6 +16,8 @@
     "clean": "rimraf reports/*.html reports/*.xml"
   },
   "devDependencies": {
+    "newman": "^6.2.2",
+    "newman-reporter-htmlextra": "^1.23.1",
     "rimraf": "^5.0.5"
   }
 }
